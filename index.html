@@ -1,0 +1,857 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Каталог Оборудования</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+<style>
+/* =====================================================================
+   СТИЛИ. Что где:
+   1. Переменные темы: светлая по умолчанию, body.dark — тёмная.
+   2. Фон: градиент и светящиеся «орбы» (декор позади всего).
+   3. Верхняя панель и переключатели.
+   4. Вкладки (режим «Вкладками»).
+   5. Группы, кнопки оборудования, выделение выбранной.
+   6. Боковая панель: фото, кнопка IntraDesk, инструкция.
+   7. Фиксик (бегущий гифка-помощник), вспышка, конфетти, уведомление.
+   8. Все @keyframes (анимации) собраны здесь.
+   9. Выключение эффектов (body.fx-off) и адаптив под телефон.
+   ===================================================================== */
+
+/* 1. Переменные темы. Меняются классом body.dark (ставит applyPrefs в скрипте). */
+:root { --bg-a:#f0f2f5; --bg-b:#e6ebf5; --bg-c:#f3eefb; --card:#ffffff; --text:#2c3e50; --muted:#6b7280; --border:#e5e7eb; --shadow:0 4px 12px rgba(0,0,0,.08); --orb:.18; --toast-bg:#2c3e50; --toast-text:#ffffff; }
+body.dark { --bg-a:#0b0f1a; --bg-b:#111a2e; --bg-c:#1a1030; --card:#151b2b; --text:#e6e9f2; --muted:#8b93a7; --border:rgba(255,255,255,.08); --shadow:0 10px 30px rgba(0,0,0,.45); --orb:.35; --toast-bg:#e6e9f2; --toast-text:#111827; }
+
+/* 1б. Стили миньонов и фиксиков: палитра, орбы, заголовок, кнопка IntraDesk. Цвета групп и персонажи не меняются. */
+body.style-minion { --bg-a:#fff8d6; --bg-b:#e3f2fd; --bg-c:#fff3b0; --card:#ffffff; --text:#1d2a44; --border:#ffe082; }
+body.style-minion.dark { --bg-a:#1a1a0f; --bg-b:#14213d; --bg-c:#2a2410; --card:#1b2235; --text:#e6e9f2; --border:rgba(255,213,79,.22); }
+body.style-fixik { --bg-a:#e6f7f5; --bg-b:#fff1e0; --bg-c:#e3f2fd; --card:#ffffff; --text:#1f2d3d; --border:#b2dfdb; }
+body.style-fixik.dark { --bg-a:#0b1f1f; --bg-b:#14211c; --bg-c:#2a1a0e; --card:#152526; --text:#e6e9f2; --border:rgba(255,152,0,.22); }
+body.style-minion .orb.o1 { background:#fdd835; }
+body.style-minion .orb.o2 { background:#1e88e5; }
+body.style-minion .orb.o3 { background:#42a5f5; }
+body.style-fixik .orb.o1 { background:#00acc1; }
+body.style-fixik .orb.o2 { background:#ff9800; }
+body.style-fixik .orb.o3 { background:#26a69a; }
+body.style-minion .brand, body.style-minion .pl-logo { background-image:linear-gradient(90deg,#1e88e5,#fdd835,#1e88e5,#fdd835); }
+body.style-fixik .brand, body.style-fixik .pl-logo { background-image:linear-gradient(90deg,#00897b,#ff9800,#00897b,#ff9800); }
+body.style-minion .switch:hover { box-shadow:0 8px 18px rgba(253,216,53,.5); }
+body.style-fixik .switch:hover { box-shadow:0 8px 18px rgba(0,172,193,.4); }
+body.style-minion .pl-fill { background:linear-gradient(90deg,#1e88e5,#fdd835); }
+body.style-fixik .pl-fill { background:linear-gradient(90deg,#00897b,#ff9800); }
+body.style-minion .btn-link { background:linear-gradient(135deg,#1565c0,#1e88e5,#fbc02d); background-size:200% 200%; color:#ffffff; box-shadow:0 4px 10px rgba(30,136,229,.45); animation:btnPulseMin 1.6s ease-in-out infinite; }
+body.style-minion .btn-link.appear { animation:floatIn .5s cubic-bezier(.2,.8,.2,1), btnPulseMin 1.6s ease-in-out .5s infinite; }
+body.style-fixik .btn-link { background:linear-gradient(135deg,#00796b,#00acc1,#ff9800); background-size:200% 200%; color:#ffffff; box-shadow:0 4px 10px rgba(0,150,136,.45); animation:btnPulseFix 1.6s ease-in-out infinite; }
+body.style-fixik .btn-link.appear { animation:floatIn .5s cubic-bezier(.2,.8,.2,1), btnPulseFix 1.6s ease-in-out .5s infinite; }
+@keyframes btnPulseMin { 0%, 100% { box-shadow:0 4px 10px rgba(30,136,229,.45); } 50% { box-shadow:0 4px 10px rgba(30,136,229,.45), 0 0 0 6px rgba(253,216,53,.3); } }
+@keyframes btnPulseFix { 0%, 100% { box-shadow:0 4px 10px rgba(0,150,136,.45); } 50% { box-shadow:0 4px 10px rgba(0,150,136,.45), 0 0 0 6px rgba(255,152,0,.25); } }
+/* 2. Фон страницы: медленно переливающийся градиент. */
+body { font-family:'Segoe UI', system-ui, sans-serif; margin:0; padding:20px; min-height:100vh; color:var(--text);
+       background:linear-gradient(120deg, var(--bg-a), var(--bg-b), var(--bg-c), var(--bg-a)); background-size:300% 300%;
+       animation:bgShift 20s ease infinite; transition:color .4s ease; }
+/* Орбы — размытые цветные круги, плавают за контентом (z-index:-1). */
+.orb { position:fixed; border-radius:50%; filter:blur(70px); opacity:var(--orb); z-index:-1; pointer-events:none; animation:drift 18s ease-in-out infinite alternate; }
+.orb.o1 { width:380px; height:380px; background:#6c5ce7; top:-120px; left:-100px; }
+.orb.o2 { width:320px; height:320px; background:#00cec9; bottom:-120px; right:-80px; animation-duration:24s; }
+.orb.o3 { width:260px; height:260px; background:#fd79a8; top:40%; left:45%; animation-duration:30s; }
+
+/* 3. Верхняя панель: название и три переключателя (тема, вид, эффекты). */
+.topbar { max-width:1000px; margin:0 auto 20px; display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; }
+.brand { margin:0; font-size:20px; font-weight:700; color:transparent; background:linear-gradient(90deg,#6c5ce7,#00cec9,#fd79a8,#6c5ce7); background-size:300% auto; -webkit-background-clip:text; background-clip:text; animation:gradientMove 6s linear infinite; }
+.switches { display:flex; gap:8px; flex-wrap:wrap; }
+.switch { background:var(--card); color:var(--text); border:1px solid var(--border); border-radius:999px; padding:8px 14px; font-family:inherit; font-size:13px; font-weight:600; cursor:pointer; box-shadow:var(--shadow); transition:transform .3s ease, box-shadow .3s ease; }
+.switch:hover { transform:translateY(-2px) scale(1.04); box-shadow:0 8px 18px rgba(108,92,231,.25); }
+.switch:active { transform:scale(.96); }
+.switch.spin { animation:spin .6s ease; }
+/* Закрытый переключатель показывает фиксированное название (поверх скрытого текста select). Список и выбор не меняются. */
+.sel-wrap { --bw:1px; position:relative; display:inline-flex; color:var(--text); font-size:13px; font-weight:600; }
+body.style-minion .sel-wrap { --bw:2px; color:#1d2a44; font-weight:800; }
+body.style-fixik .sel-wrap { --bw:2px; color:#00695c; font-weight:700; }
+body.style-fixik.dark .sel-wrap { --bw:3px; color:#111; font-weight:800; }
+.sel-wrap > .switch { -webkit-text-fill-color:transparent; }
+.sel-wrap > .switch option { -webkit-text-fill-color:currentColor; }
+.sel-title { position:absolute; top:0; bottom:0; left:0; right:0; display:flex; align-items:center; padding-left:calc(var(--bw) + 14px); white-space:nowrap; pointer-events:none; transition:transform .3s ease; }
+.sel-wrap:hover > .sel-title { transform:translateY(-2px) scale(1.04); }
+.sel-wrap:active > .sel-title { transform:scale(.96); }
+.sel-wrap > .switch.spin ~ .sel-title { animation:spin .6s ease; }
+/* Тема: надпись «Темы» по центру кнопки (только для переключателя тем). */
+#sel-style ~ .sel-title { justify-content:center; padding-left:0; }
+
+/* 4. Вкладки: видны только в режиме «Вкладками». Цвет активной вкладки = цвет группы. */
+.tabs { display:flex; flex-wrap:wrap; gap:8px; padding:4px 2px 14px; }
+.tab { display:flex; align-items:center; gap:8px; background:var(--card); color:var(--text); border:1px solid var(--border); border-radius:999px; padding:9px 14px; font-family:inherit; font-size:13px; font-weight:600; cursor:pointer; white-space:nowrap; box-shadow:var(--shadow); transition:transform .3s ease, background .3s ease, color .3s ease, box-shadow .3s ease; }
+.tab:hover { transform:translateY(-2px); }
+.tab-dot { width:10px; height:10px; border-radius:50%; background:var(--tab-clr); flex-shrink:0; }
+.tab.active { background:var(--tab-clr); color:#ffffff; border-color:transparent; box-shadow:0 6px 16px -4px var(--tab-clr); animation:tabPop .5s ease; }
+.tab.active .tab-dot { background:#ffffff; }
+
+/* 5. Группы. --clr (цвет группы) задаётся в buildGroup. --g — порядковый номер группы для задержки появления. */
+.wrapper { display:flex; gap:20px; max-width:1000px; margin:0 auto; align-items:flex-start; }
+.content { flex:1; min-width:0; }
+.group { background:var(--card); border:1px solid var(--border); border-left:6px solid var(--clr); border-radius:14px; padding:18px; margin-bottom:15px; box-shadow:var(--shadow);
+         transition:transform .4s ease, box-shadow .4s ease, border-left-width .4s ease; animation:fadeUp .6s cubic-bezier(.2,.8,.2,1) backwards; animation-delay:calc(var(--g,0) * 120ms); }
+.group:hover { transform:translateY(-4px); box-shadow:0 16px 30px -12px var(--clr); border-left-width:2px; }
+h2 { font-size:15px; margin:0 0 12px; color:var(--text); }
+.grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(170px, 1fr)); gap:10px; }
+/* Кнопка оборудования: цвет — от группы; --i — порядковый номер кнопки для каскада. */
+.item { position:relative; overflow:hidden; background:var(--clr); color:#ffffff; border:none; padding:12px 10px; border-radius:9px; font-family:inherit; font-size:14px; font-weight:600; cursor:pointer;
+        box-shadow:0 4px 0 rgba(0,0,0,.25); transition:transform .3s ease, filter .3s ease, box-shadow .3s ease;
+        animation:fadeUp .55s cubic-bezier(.2,.8,.2,1) backwards; animation-delay:calc(var(--i,0) * 50ms + var(--g,0) * 120ms + 100ms); }
+/* Блик, пробегающий по кнопке при наведении. */
+.item::after { content:''; position:absolute; top:0; bottom:0; left:0; width:50%; background:linear-gradient(90deg, transparent, rgba(255,255,255,.4), transparent); transform:translateX(-120%) skewX(-20deg); pointer-events:none; }
+.item:hover::after { animation:sweep .8s ease; }
+.item:hover { transform:translateY(-4px) scale(1.04); filter:brightness(1.12); box-shadow:0 10px 18px rgba(0,0,0,.3), 0 0 22px -4px var(--clr); }
+.item:active { transform:translateY(0) scale(.96); }
+.item:focus-visible { outline:3px solid var(--clr); outline-offset:3px; }
+/* Выбранная кнопка мерцает ореолом. */
+.item.selected { animation:glowPulse 1.6s ease-in-out infinite; transform:translateY(-3px) scale(1.03); }
+.ripple { position:absolute; border-radius:50%; background:rgba(255,255,255,.55); transform:scale(0); animation:rippleOut .6s ease-out forwards; pointer-events:none; }
+
+/* 6. Боковая панель: фото (flipIn при смене), кнопка IntraDesk (появляется после выбора), инструкция. */
+.sidebar-wrapper { width:320px; flex-shrink:0; }
+.sidebar { width:100%; background:var(--card); border:1px solid var(--border); border-radius:14px; padding:20px; box-shadow:var(--shadow); text-align:center; position:sticky; top:20px; animation:floatIn .7s cubic-bezier(.2,.8,.2,1) backwards; }
+#item-img { width:100%; max-width:250px; height:150px; margin:0 auto 15px; display:none; border-radius:10px; border:1px solid var(--border); object-fit:cover; transition:transform .5s ease, box-shadow .4s ease; }
+#item-img:hover { transform:scale(1.04); }
+#item-img.anim-img { animation:flipIn .7s cubic-bezier(.2,.8,.2,1); }
+.btn-link { display:none; position:relative; overflow:hidden; width:100%; max-width:180px; padding:12px; margin:15px auto 20px; border-radius:9px; background:linear-gradient(135deg,#ff7675,#e84393,#6c5ce7); background-size:200% 200%; color:#ffffff; text-decoration:none; font-weight:600; font-size:13px; box-shadow:0 4px 10px rgba(232,67,147,.45); transition:transform .4s ease, box-shadow .4s ease; animation:btnPulse 1.6s ease-in-out infinite; }
+.btn-link::after { content:''; position:absolute; top:0; left:0; width:45%; height:100%; background:linear-gradient(90deg, transparent, rgba(255,255,255,.55), transparent); transform:translateX(-120%) skewX(-20deg); animation:sweep 2.8s ease-in-out infinite; pointer-events:none; }
+.btn-link:hover { transform:translateY(-3px) scale(1.04); box-shadow:0 10px 18px rgba(108,92,231,.4); }
+.btn-link.appear { animation:floatIn .5s cubic-bezier(.2,.8,.2,1), btnPulse 1.6s ease-in-out .5s infinite; }
+.instr { font-size:13px; line-height:1.55; text-align:left; color:var(--muted); }
+.instr strong { color:var(--text); }
+.instr li { animation:slideIn .5s cubic-bezier(.2,.8,.2,1) backwards; animation-delay:calc(var(--j,0) * 70ms + 250ms); }
+.h-g { color:#27ae60; font-weight:bold; }
+.h-o { color:#fd7e14; font-weight:bold; }
+.h-r { color:#e74c3c; font-weight:bold; }
+
+/* 7. Фиксик: бегает от кнопки к кнопке IntraDesk. .active — он виден. .exploding — взрыв перед переходом. */
+.fixik { position:absolute; width:60px; z-index:9999; pointer-events:none; opacity:0; transition:left 1.5s ease-in-out, top 1.5s ease-in-out, opacity .3s ease, transform .6s ease; }
+.fixik.active { opacity:1; }
+.fixik.exploding { transform:scale(2); }
+/* Вспышка при переходе в IntraDesk. */
+.flash { position:fixed; inset:0; background:radial-gradient(circle, #ffffff 0%, #00cec9 35%, #6c5ce7 55%, transparent 75%); opacity:0; pointer-events:none; z-index:10002; transition:opacity .4s ease; }
+.flash.on { opacity:.85; }
+/* Конфетти — отдельные квадратики, их анимирует Web Animations API в функции burst. */
+.confetti { position:fixed; width:8px; height:8px; border-radius:2px; pointer-events:none; z-index:10001; }
+/* Уведомление «Скопировано» снизу. */
+.toast { position:fixed; left:50%; bottom:24px; transform:translate(-50%, 160%); background:var(--toast-bg); color:var(--toast-text); padding:11px 18px; border-radius:10px; font-size:14px; font-weight:600; box-shadow:0 10px 24px rgba(0,0,0,.25); white-space:nowrap; z-index:10000; transition:transform .5s cubic-bezier(.2,1.3,.4,1); }
+.toast.show { transform:translate(-50%, 0); animation:toastIdle 2s ease-in-out infinite; }
+
+/* 8. Анимации. Имена: bgShift — фон; drift — орбы; gradientMove — заголовок; fadeUp/slideIn/floatIn — появление;
+      flipIn — фото; tabPop — вкладка; glowPulse — выбранная кнопка; sweep — блик; rippleOut — волна; toastIdle; spin — переключатель темы. */
+@keyframes bgShift { 0% { background-position:0% 50%; } 50% { background-position:100% 50%; } 100% { background-position:0% 50%; } }
+@keyframes drift { from { transform:translate(0,0) scale(1); } to { transform:translate(60px,40px) scale(1.15); } }
+@keyframes gradientMove { to { background-position:300% center; } }
+@keyframes fadeUp { from { opacity:0; transform:translateY(18px) scale(.96); } to { opacity:1; transform:none; } }
+@keyframes slideIn { from { opacity:0; transform:translateX(-22px); } to { opacity:1; transform:none; } }
+@keyframes floatIn { from { opacity:0; transform:translateY(30px) scale(.97); } to { opacity:1; transform:none; } }
+@keyframes flipIn { from { opacity:0; transform:perspective(700px) rotateY(90deg) scale(.9); } to { opacity:1; transform:perspective(700px) rotateY(0) scale(1); } }
+@keyframes tabPop { 0% { transform:scale(1); } 40% { transform:scale(1.12); } 100% { transform:scale(1); } }
+@keyframes glowPulse { 0%, 100% { box-shadow:0 4px 0 rgba(0,0,0,.25), 0 0 0 0 var(--clr); } 50% { box-shadow:0 4px 0 rgba(0,0,0,.25), 0 0 0 10px rgba(0,0,0,0); } }
+@keyframes sweep { 0% { transform:translateX(-120%) skewX(-20deg); } 100% { transform:translateX(260%) skewX(-20deg); } }
+@keyframes rippleOut { to { transform:scale(4); opacity:0; } }
+@keyframes toastIdle { 0%, 100% { transform:translate(-50%, 0); } 50% { transform:translate(-50%, -3px); } }
+@keyframes spin { to { transform:rotate(360deg); } }
+@keyframes btnPulse { 0%, 100% { box-shadow:0 4px 10px rgba(232,67,147,.45); } 50% { box-shadow:0 4px 10px rgba(232,67,147,.45), 0 0 0 6px rgba(232,67,147,.18); } }
+
+#preloader { position:fixed; inset:0; z-index:10010; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:18px; background:linear-gradient(120deg, var(--bg-a), var(--bg-b), var(--bg-c)); transition:opacity .6s ease, visibility .6s ease; }
+#preloader.done { opacity:0; visibility:hidden; }
+.pl-logo { font-size:22px; font-weight:700; color:transparent; background:linear-gradient(90deg,#6c5ce7,#00cec9,#fd79a8,#6c5ce7); background-size:300% auto; -webkit-background-clip:text; background-clip:text; animation:gradientMove 3s linear infinite; }
+.pl-bar { width:240px; height:6px; border-radius:6px; background:var(--border); overflow:hidden; }
+.pl-fill { height:100%; width:0; border-radius:6px; background:linear-gradient(90deg,#6c5ce7,#00cec9); animation:plFill 5s ease-in-out forwards; }
+.pl-text { font-size:13px; color:var(--muted); }
+.pl-img { width:220px; max-width:70vw; height:auto; filter:drop-shadow(0 10px 24px rgba(20,130,75,.35)); animation:logoIn 1s cubic-bezier(.2,.8,.2,1) backwards, logoFloat 3.2s ease-in-out 1s infinite, logoGlow 3.2s ease-in-out 1s infinite; }
+@keyframes logoIn { from { opacity:0; transform:scale(.5) rotate(-10deg); } to { opacity:1; transform:none; } }
+.pl-img.fill { animation:logoReveal 1.4s cubic-bezier(.3,.6,.3,1) both; }
+.pl-img.settled { animation:logoFloat 3.2s ease-in-out infinite, logoGlow 3.2s ease-in-out infinite; }
+.pl-img.wipe { animation:logoWipe 1.2s cubic-bezier(.4,0,.2,1) both; }
+.pl-img.flipOut { animation:logoFlipOut .6s ease-in both; }
+.pl-img.flipIn { animation:logoFlipIn .8s cubic-bezier(.2,.8,.2,1) both; }
+@keyframes logoFlipOut { from { transform:perspective(600px) rotateY(0); opacity:1; } to { transform:perspective(600px) rotateY(90deg); opacity:0; } }
+@keyframes logoFlipIn { from { transform:perspective(600px) rotateY(-90deg); opacity:0; } to { transform:perspective(600px) rotateY(0); opacity:1; } }
+@keyframes logoWipe { from { clip-path:inset(0 100% 0 0); } to { clip-path:inset(0 0 0 0); } }
+@keyframes logoReveal { from { clip-path:circle(0% at 50% 50%); } to { clip-path:circle(75% at 50% 50%); } }
+@keyframes logoFloat { 0%, 100% { transform:translateY(0); } 50% { transform:translateY(-10px); } }
+@keyframes logoGlow { 0%, 100% { filter:drop-shadow(0 10px 24px rgba(20,130,75,.25)); } 50% { filter:drop-shadow(0 14px 34px rgba(0,206,201,.55)); } }
+.wrapper { animation:fadeUp .8s ease backwards; animation-delay:5s; }
+@keyframes plFill { to { width:100%; } }
+.shock { position:fixed; left:50%; top:50%; width:40px; height:40px; margin:-20px 0 0 -20px; border-radius:50%; border:4px solid #00cec9; box-shadow:0 0 30px rgba(108,92,231,.6); pointer-events:none; z-index:10003; animation:shockOut 1s cubic-bezier(.2,.7,.3,1) forwards; }
+@keyframes shockOut { to { transform:scale(30); opacity:0; } }
+.wrapper.shake { animation:shake .5s linear; }
+@keyframes shake { 0%, 100% { transform:translate(0,0); } 20% { transform:translate(-8px,4px); } 40% { transform:translate(8px,-4px); } 60% { transform:translate(-6px,-2px); } 80% { transform:translate(6px,3px); } }
+/* 1в. Стили миньонов и фиксиков: кнопки, вкладки, переключатели, панель, эффекты. */
+body.style-minion .item { background:linear-gradient(180deg,#fff59d,#fdd835); color:#1d2a44; border:3px solid #1e88e5; border-radius:16px 16px 12px 12px; font-weight:800; text-shadow:none; box-shadow:0 5px 0 #1565c0; }
+body.style-minion .item:hover { transform:translateY(-4px) rotate(-2deg) scale(1.05); filter:brightness(1.05); box-shadow:0 9px 0 #1565c0, 0 0 22px -2px rgba(253,216,53,.9); }
+body.style-minion .item.selected { animation:minionGlow 1.2s ease-in-out infinite; border-color:#1565c0; }
+body.style-minion .item::after { background:linear-gradient(90deg, transparent, rgba(255,255,255,.7), transparent); }
+body.style-minion .ripple { background:rgba(253,216,53,.8); }
+body.style-minion .tab { background:#fff8e1; color:#1565c0; border:2px solid #1e88e5; }
+body.style-minion .tab.active { background:#fdd835; color:#1d2a44; border-color:#1565c0; box-shadow:0 5px 0 #1565c0; }
+body.style-minion .tab.active .tab-dot { background:#1e88e5; }
+body.style-minion .switch { background:#fdd835; color:#1d2a44; border:2px solid #1e88e5; font-weight:800; }
+body.style-minion .sidebar { border:3px solid #1e88e5; border-radius:20px; }
+body.style-minion .group { border-radius:20px; }
+body.style-minion .fixik { filter:drop-shadow(0 0 8px rgba(253,216,53,.9)); }
+body.style-minion .flash { background:radial-gradient(circle, #ffffff 0%, #fdd835 35%, #1e88e5 55%, transparent 75%); }
+body.style-minion .shock { box-shadow:0 0 30px rgba(253,216,53,.7); }
+body.style-minion .toast { background:#1e88e5; color:#ffffff; border:2px solid #fdd835; }
+body.style-fixik .item { background:#ffffff; color:#00695c; border:2px solid #00acc1; border-radius:12px; font-weight:700; text-shadow:none; box-shadow:0 5px 0 #ff9800; }
+body.style-fixik .item:hover { transform:translateY(-3px) scale(1.04); border-color:#ff9800; filter:none; box-shadow:0 8px 0 #ff9800, 0 0 20px -4px rgba(0,172,193,.8); }
+body.style-fixik .item.selected { animation:fixGlow 1.4s ease-in-out infinite; border-color:#ff9800; background:#e0f7fa; }
+body.style-fixik .item::after { background:linear-gradient(90deg, transparent, rgba(0,172,193,.35), transparent); }
+body.style-fixik .ripple { background:rgba(0,172,193,.55); }
+body.style-fixik .tab { background:#ffffff; color:#00695c; border:2px solid #00acc1; }
+body.style-fixik .tab.active { background:#00acc1; color:#ffffff; border-color:#ff9800; box-shadow:0 5px 0 #ff9800; }
+body.style-fixik .tab.active .tab-dot { background:#ff9800; }
+body.style-fixik .switch { background:#ffffff; color:#00695c; border:2px solid #00acc1; font-weight:700; }
+body.style-fixik .sidebar { border:2px dashed #00acc1; border-radius:16px; }
+body.style-fixik .group { border-radius:14px; }
+body.style-fixik .fixik { filter:drop-shadow(0 0 8px rgba(0,172,193,.9)); }
+body.style-fixik .flash { background:radial-gradient(circle, #ffffff 0%, #00acc1 35%, #ff9800 55%, transparent 75%); }
+body.style-fixik .shock { box-shadow:0 0 30px rgba(0,172,193,.7); }
+body.style-fixik .toast { background:#00796b; color:#ffffff; border:2px solid #ff9800; }
+@keyframes minionGlow { 0%, 100% { box-shadow:0 5px 0 #1565c0, 0 0 0 0 rgba(253,216,53,.8); } 50% { box-shadow:0 5px 0 #1565c0, 0 0 0 12px rgba(253,216,53,0); } }
+@keyframes fixGlow { 0%, 100% { box-shadow:0 5px 0 #ff9800, 0 0 0 0 rgba(0,172,193,.6); } 50% { box-shadow:0 5px 0 #ff9800, 0 0 0 10px rgba(0,172,193,0); } }
+/* 1г. Миньоны и фиксики: кнопки без изменения размера, фон в стиле мультфильмов. */
+body.style-minion { background:linear-gradient(170deg,#fff6b0 0%,#ffe04a 45%,#ffd21a 75%,#fff3b8 100%); background-size:300% 300%; }
+body.style-minion.dark { background:linear-gradient(170deg,#13203d 0%,#1d2f5a 50%,#2b2a12 100%); background-size:300% 300%; }
+body.style-minion::before { content:''; position:fixed; inset:0; z-index:-2; pointer-events:none; background-image:radial-gradient(circle, rgba(30,100,190,.16) 2.4px, transparent 2.9px); background-size:26px 26px; }
+body.style-minion.dark::before { background-image:radial-gradient(circle, rgba(255,213,79,.14) 2.4px, transparent 2.9px); }
+body.style-fixik { background:linear-gradient(170deg,#9fe9ea 0%,#cdf5f1 45%,#ffe9c7 80%,#ffd9a0 100%); background-size:300% 300%; }
+body.style-fixik.dark { background:linear-gradient(170deg,#0e2f33 0%,#153d3a 50%,#3a2412 100%); background-size:300% 300%; }
+body.style-fixik::before { content:''; position:fixed; inset:0; z-index:-2; pointer-events:none; background-image:radial-gradient(circle, rgba(255,255,255,.55) 3px, transparent 3.5px); background-size:34px 34px; }
+body.style-fixik.dark::before { background-image:radial-gradient(circle, rgba(255,152,0,.14) 3px, transparent 3.5px); }
+body.style-minion .item { border:none; box-shadow:inset 0 0 0 3px #1e88e5, 0 5px 0 #1565c0; }
+body.style-minion .item:hover { transform:translateY(-4px) rotate(-2deg) scale(1.04); box-shadow:inset 0 0 0 3px #1e88e5, 0 9px 0 #1565c0, 0 0 22px -2px rgba(253,216,53,.9); }
+body.style-fixik .item { border:none; box-shadow:inset 0 0 0 2px #00acc1, 0 5px 0 #ff9800; }
+body.style-fixik .item:hover { transform:translateY(-3px) scale(1.04); box-shadow:inset 0 0 0 2px #ff9800, 0 8px 0 #ff9800, 0 0 20px -4px rgba(0,172,193,.8); }
+body.style-minion .switch, body.style-minion .tab { border:1px solid #1e88e5; }
+body.style-fixik .switch, body.style-fixik .tab { border:1px solid #00acc1; }
+body.style-minion .sidebar { border:1px solid #1e88e5; }
+body.style-fixik .sidebar { border:1px dashed #00acc1; }
+body.style-minion .toast { border:none; box-shadow:inset 0 0 0 2px #fdd835, 0 10px 24px rgba(0,0,0,.25); }
+body.style-fixik .toast { border:none; box-shadow:inset 0 0 0 2px #ff9800, 0 10px 24px rgba(0,0,0,.25); }
+body.style-minion .group { box-shadow:6px 6px 0 rgba(30,100,190,.35); }
+body.style-minion .group:hover { box-shadow:8px 8px 0 rgba(30,100,190,.35); }
+body.style-fixik .group { box-shadow:6px 6px 0 rgba(255,152,0,.35); }
+body.style-fixik .group:hover { box-shadow:8px 8px 0 rgba(255,152,0,.35); }
+@keyframes minionGlow { 0%, 100% { box-shadow:inset 0 0 0 3px #1e88e5, 0 5px 0 #1565c0, 0 0 0 0 rgba(253,216,53,.8); } 50% { box-shadow:inset 0 0 0 3px #1e88e5, 0 5px 0 #1565c0, 0 0 0 12px rgba(253,216,53,0); } }
+@keyframes fixGlow { 0%, 100% { box-shadow:inset 0 0 0 2px #ff9800, 0 5px 0 #ff9800, 0 0 0 0 rgba(0,172,193,.6); } 50% { box-shadow:inset 0 0 0 2px #ff9800, 0 5px 0 #ff9800, 0 0 0 10px rgba(0,172,193,0); } }
+/* 1д. Тёмные варианты миньонов и фиксиков: кнопки, вкладки, переключатели, панель, тост, тени групп. */
+body.style-fixik.dark .item { background:#16403d; color:#b2f5ea; box-shadow:inset 0 0 0 2px #00acc1, 0 5px 0 #ff9800; text-shadow:0 1px 0 rgba(0,0,0,.35); }
+body.style-fixik.dark .item:hover { background:#1b4d49; box-shadow:inset 0 0 0 2px #ff9800, 0 8px 0 #ff9800, 0 0 20px -4px rgba(0,172,193,.8); }
+body.style-fixik.dark .item.selected { background:#1f5a55; animation:fixGlow 1.4s ease-in-out infinite; }
+body.style-fixik.dark .tab { background:#16403d; color:#b2f5ea; border:1px solid #00acc1; }
+body.style-fixik.dark .tab.active { background:#00acc1; color:#0b1f1f; border-color:#ff9800; box-shadow:0 5px 0 #ff9800; }
+body.style-fixik.dark .switch { background:#16403d; color:#b2f5ea; border:1px solid #00acc1; }
+body.style-fixik.dark .sidebar { border:1px dashed #ff9800; }
+body.style-fixik.dark .group { box-shadow:6px 6px 0 rgba(255,152,0,.22); }
+body.style-fixik.dark .toast { background:#ff9800; color:#0b1f1f; }
+body.style-fixik.dark .fixik { filter:drop-shadow(0 0 10px rgba(0,172,193,1)); }
+/* 1е. Комикс как в мультфильме: чёрный контур, сдвинутая тень, точки-растр, комиксовый шрифт. */
+body.style-fixik.dark { font-family:'Comic Sans MS','Comic Neue','Segoe UI',system-ui,sans-serif; background:linear-gradient(135deg,#00bcd4 0%,#26c6da 40%,#ffb74d 100%); background-size:300% 300%; }
+body.style-fixik.dark::before { background-image:radial-gradient(circle, rgba(255,255,255,.28) 4px, transparent 4.5px); background-size:22px 22px; }
+body.style-fixik.dark .brand, body.style-fixik.dark .pl-logo { background-image:linear-gradient(90deg,#ffe04a,#ff5a5f,#00e5ff,#ffe04a); filter:drop-shadow(3px 3px 0 #111); }
+body.style-fixik.dark .switch, body.style-fixik.dark .tab { background:#ffffff; color:#111; border:3px solid #111; box-shadow:0 4px 0 #111; font-weight:800; }
+body.style-fixik.dark .tab.active { background:#ffb74d; color:#111; box-shadow:0 5px 0 #111; }
+body.style-fixik.dark .tab.active .tab-dot { background:#111; }
+body.style-fixik.dark .item { background:#ffffff; color:#111; border:none; border-radius:14px; font-weight:900; box-shadow:inset 0 0 0 3px #111, 0 6px 0 #111; text-shadow:none; }
+body.style-fixik.dark .item:hover { transform:translateY(-4px) rotate(-3deg) scale(1.06); box-shadow:inset 0 0 0 3px #111, 0 9px 0 #111, 0 0 0 4px #ffe04a; }
+body.style-fixik.dark .item.selected { background:#ffe04a; animation:fixWobble .7s ease-in-out infinite alternate; }
+body.style-fixik.dark .group { background:#fff8e7; color:#111; border:3px solid #111; border-left:12px solid var(--clr); border-radius:18px; box-shadow:8px 8px 0 #111; }
+body.style-fixik.dark .group:hover { box-shadow:10px 10px 0 #111; }
+body.style-fixik.dark h2 { color:#111; }
+body.style-fixik.dark .sidebar { background:#fff8e7; border:3px solid #111; border-radius:18px; box-shadow:8px 8px 0 #111; }
+body.style-fixik.dark .instr { color:#333; }
+body.style-fixik.dark .instr strong { color:#111; }
+body.style-fixik.dark .btn-link { background:#ff5a5f; color:#ffffff; border:3px solid #111; box-shadow:0 5px 0 #111; text-shadow:2px 2px 0 #111; }
+body.style-fixik.dark .toast { background:#ffe04a; color:#111; border:3px solid #111; box-shadow:6px 6px 0 #111; }
+@keyframes fixWobble { from { transform:rotate(-2deg) scale(1.03); } to { transform:rotate(2deg) scale(1.05); } }
+/* 1ж. Стиль «Неон»: тёмный фон, зелёное свечение, металлические панели. */
+body.style-neon { --bg-a:#05080a; --bg-b:#0a1410; --bg-c:#050505; --card:#0c1310; --text:#d6ffe0; --muted:#7fbf8f; --border:rgba(61,255,106,.25); --shadow:0 0 18px rgba(61,255,106,.15); --orb:.25; --toast-bg:#0a140e; --toast-text:#3dff6a; }
+body.style-neon { font-family:Consolas,'Segoe UI',system-ui,sans-serif; background:radial-gradient(ellipse at 50% 0%, #163a22 0%, #07100b 45%, #030405 100%); background-size:auto; animation:none; }
+body.style-neon::before { content:''; position:fixed; inset:0; z-index:-2; pointer-events:none; background-image:linear-gradient(rgba(61,255,106,.07) 1px, transparent 1px), linear-gradient(90deg, rgba(61,255,106,.07) 1px, transparent 1px); background-size:44px 44px; }
+body.style-neon .orb.o1 { background:#3dff6a; }
+body.style-neon .orb.o2 { background:#00ff88; }
+body.style-neon .orb.o3 { background:#1a7a3a; }
+body.style-neon .brand, body.style-neon .pl-logo { background-image:linear-gradient(90deg,#1fae45,#b9ffc8,#3dff6a,#1fae45); filter:drop-shadow(0 0 8px rgba(61,255,106,.6)); text-transform:uppercase; letter-spacing:2px; }
+body.style-neon .switch { background:linear-gradient(180deg,#1a2620,#0a100d); color:#9dffb4; border:1px solid #3dff6a; border-radius:6px; box-shadow:0 0 10px rgba(61,255,106,.35), inset 0 0 8px rgba(61,255,106,.12); text-transform:uppercase; letter-spacing:.5px; }
+body.style-neon .switch:hover { box-shadow:0 0 18px rgba(61,255,106,.7), inset 0 0 10px rgba(61,255,106,.2); }
+body.style-neon .sel-wrap { color:#9dffb4; }
+body.style-neon .tab { background:#0c1310; color:#9dffb4; border:1px solid rgba(61,255,106,.5); border-radius:6px; text-transform:uppercase; }
+body.style-neon .tab.active { background:linear-gradient(180deg,#3dff6a,#1fae45); color:#03150a; border-color:#b9ffc8; box-shadow:0 0 18px rgba(61,255,106,.7); }
+body.style-neon .tab.active .tab-dot { background:#03150a; }
+body.style-neon .group { background:linear-gradient(160deg,#0f1714,#070b09); border:1px solid rgba(61,255,106,.3); border-left:6px solid var(--clr); border-radius:6px; box-shadow:0 0 22px rgba(61,255,106,.12), inset 0 0 30px rgba(0,0,0,.6); }
+body.style-neon .group:hover { box-shadow:0 0 28px -4px var(--clr), inset 0 0 30px rgba(0,0,0,.6); }
+body.style-neon h2 { color:#b9ffc8; letter-spacing:1px; text-transform:uppercase; text-shadow:0 0 8px rgba(61,255,106,.5); }
+body.style-neon .item { background:linear-gradient(180deg,#2a3a31,#101713); color:#c8ffd6; border:1px solid rgba(61,255,106,.55); border-radius:4px; box-shadow:inset 0 0 12px rgba(61,255,106,.12), 0 0 10px rgba(61,255,106,.15), 0 4px 0 #04100a; text-transform:uppercase; font-weight:700; letter-spacing:.4px; }
+body.style-neon .item:hover { border-color:#b9ffc8; box-shadow:inset 0 0 16px rgba(61,255,106,.35), 0 0 22px rgba(61,255,106,.6), 0 6px 0 #04100a; filter:brightness(1.1); }
+body.style-neon .item.selected { background:linear-gradient(180deg,#3dff6a,#1fae45); color:#03150a; animation:neonGlow 1.4s ease-in-out infinite; }
+body.style-neon .item::after { background:linear-gradient(90deg, transparent, rgba(185,255,200,.6), transparent); }
+body.style-neon .ripple { background:rgba(61,255,106,.6); }
+body.style-neon .sidebar { background:linear-gradient(170deg,#121a16,#070a08); border:1px solid #3dff6a; border-radius:8px; box-shadow:0 0 26px rgba(61,255,106,.25), inset 0 0 40px rgba(0,0,0,.6); }
+body.style-neon #item-img { border:1px solid #3dff6a; box-shadow:0 0 16px rgba(61,255,106,.35); }
+body.style-neon .btn-link { background:linear-gradient(180deg,#3dff6a,#16a34a); color:#03150a; border:1px solid #b9ffc8; border-radius:4px; box-shadow:0 0 16px rgba(61,255,106,.6); text-transform:uppercase; font-weight:800; animation:neonPulse 1.6s ease-in-out infinite; }
+body.style-neon .btn-link::after { background:linear-gradient(90deg, transparent, rgba(255,255,255,.5), transparent); }
+body.style-neon .instr { color:#8fbf9c; }
+body.style-neon .instr strong { color:#b9ffc8; }
+body.style-neon .h-g { color:#3dff6a; }
+body.style-neon .toast { background:#0a140e; color:#3dff6a; border:1px solid #3dff6a; box-shadow:0 0 20px rgba(61,255,106,.5); }
+body.style-neon .fixik { filter:drop-shadow(0 0 8px rgba(61,255,106,.9)); }
+body.set-nij .fixik { width:100px; }
+body.style-neon .flash { background:radial-gradient(circle, #ffffff 0%, #3dff6a 35%, #0a3d1a 60%, transparent 75%); }
+body.style-neon .shock { box-shadow:0 0 30px rgba(61,255,106,.7); }
+@keyframes neonGlow { 0%, 100% { box-shadow:inset 0 0 12px rgba(61,255,106,.2), 0 0 10px rgba(61,255,106,.4), 0 4px 0 #04100a; } 50% { box-shadow:inset 0 0 12px rgba(61,255,106,.2), 0 0 26px rgba(61,255,106,.9), 0 4px 0 #04100a; } }
+@keyframes neonPulse { 0%, 100% { box-shadow:0 0 12px rgba(61,255,106,.5); } 50% { box-shadow:0 0 26px rgba(61,255,106,.9); } }
+/* 1з. Неон: читаемый список тем (выпадающее меню). */
+body.style-neon .sel-wrap > .switch option, body.style-neon select.switch option { background:#0c1310; color:#d6ffe0; -webkit-text-fill-color:#d6ffe0; }
+body.style-neon .sel-wrap > .switch option:checked, body.style-neon .sel-wrap > .switch option:hover { background:#1fae45; color:#03150a; -webkit-text-fill-color:#03150a; }
+body.style-neon .sel-wrap > .switch { background-color:#0a100d; }
+/* 9. Эффекты выключены (body.fx-off): гасим все анимации, кроме фиксика — он нужен для работы. */
+body.fx-off *:not(.fixik), body.fx-off *:not(.fixik)::before, body.fx-off *:not(.fixik)::after { animation:none !important; transition:none !important; }
+body.fx-off .orb { display:none; }
+body.fixik-off .fixik { display:none !important; }
+body.fx-off .pl-fill { animation:plFill 5s linear forwards !important; }
+body.fx-off .pl-logo { animation:gradientMove 3s linear infinite !important; }
+body.fx-off .pl-img { animation:logoIn .6s ease backwards !important; }
+body.fx-off .wrapper { animation:none !important; }
+
+@media (max-height: 760px) {
+  .group { padding:10px 12px; margin-bottom:8px; }
+  h2 { font-size:13px; margin:0 0 7px; }
+  .grid { gap:6px; }
+  .item { padding:7px 8px; font-size:12px; }
+}
+@media (max-width:768px) {
+  body { padding:12px; }
+  .tabs { gap:6px; } .tab { padding:7px 11px; font-size:12px; }
+  .wrapper { flex-direction:column; }
+  .sidebar-wrapper { width:100%; }
+  .sidebar { position:static; width:100%; }
+  .grid { grid-template-columns:1fr 1fr; }
+  .topbar { justify-content:center; }
+}
+@media (prefers-reduced-motion:reduce) { body:not(.fx-on) *:not(.fixik) { animation:none !important; transition:none !important; } }
+</style>
+</head>
+<body>
+<div id="preloader"><img class="pl-img" src="https://ovoshev0d.github.io/rc2/img/logo.png" alt="РОСТ"><div class="pl-logo">Каталог оборудования</div><div class="pl-bar"><div class="pl-fill"></div></div><div class="pl-text">Загрузка…</div></div>
+
+<!-- Декор позади страницы -->
+<div class="orb o1"></div>
+<div class="orb o2"></div>
+<div class="orb o3"></div>
+
+<!-- Пул фиксиков: скрытые картинки, которые по очереди бегут к кнопке IntraDesk -->
+<div id="fixik-pool">
+    <img class="fixik" src="https://ovoshev0d.github.io/rc2/img/1.gif" alt="Fixik Simka">
+    <img class="fixik" src="https://ovoshev0d.github.io/rc2/img/2.gif" alt="Fixik Verka">
+    <img class="fixik" src="https://ovoshev0d.github.io/rc2/img/3.gif" alt="Fixik Fire">
+    <img class="fixik" src="https://ovoshev0d.github.io/rc2/img/4.gif" alt="Fixik Shpula">
+    <img class="fixik" src="https://ovoshev0d.github.io/rc2/img/6.gif" alt="Fixik Nolik">
+    <img class="fixik" src="https://ovoshev0d.github.io/rc2/img/5.gif" alt="Fixik Papus">
+</div>
+
+<!-- Верхняя панель: заголовок и переключатели -->
+<header class="topbar">
+    <h1 class="brand">Каталог оборудования</h1>
+    <div class="switches">
+        <span class="sel-wrap"><select class="switch" id="sel-style" title="Темы"><option value="light">☀️ Светлая</option><option value="dark">🌙 Тёмная</option><option value="minion">🟡 Миньоны</option><option value="fixik">🔧 Комикс</option><option value="neon">🟢 Неон</option></select><span class="sel-title" aria-hidden="true">Темы</span></span>
+        <button class="switch" id="sw-view" title="Вид (клавиша V)"></button>
+        <button class="switch" id="sw-fx" title="Эффекты (клавиша E)"></button>
+        <span class="sel-wrap"><select class="switch" id="sel-set" title="Персонажи"><option value="off">Выкл</option><option value="fix">Фиксики</option><option value="min">Миньоны</option><option value="nij">Черепашки</option></select><span class="sel-title" aria-hidden="true">Персонажи</span></span>
+    </div>
+</header>
+
+<div class="wrapper">
+    <!-- Сюда скрипт выводит группы (списком) или вкладки + одну группу -->
+    <main class="content" id="content"></main>
+
+    <aside class="sidebar-wrapper">
+        <div class="sidebar" id="sidebar">
+            <img id="item-img" src="" alt="Оборудование">
+            <a id="btn-link" class="btn-link" target="_blank"><i class="fas fa-external-link-alt"></i> В IntraDesk</a>
+            <div class="instr">
+                <strong>Инструкция по отправке заявки (IntraDesk):</strong>
+                <ol>
+                    <li>Открываем мобильное приложение IntraDesk</li>
+                    <li>В заявках нажимаем <span class="h-g">«+»</span></li>
+                    <li>Выбираем <span class="h-g">«Овощевод»</span></li>
+                    <li>Выбираем <span class="h-g">«02 РЦ»</span></li>
+                    <li>В графе <span class="h-g">«Введите название заявки»</span> пишем <span class="h-g">наименование оборудование</span></li>
+                    <li>В графе <span class="h-g">«Описание»</span> пишем, <span class="h-g">что неисправно в оборудование.</span></li>
+                    <li>В графе <span class="h-g">«Приоритет»</span> выбираем:
+                        <ul>
+                            <li><span class="h-o">Высокий</span> – через 10 минут после поломки.</li>
+                            <li><span class="h-r">Критично</span> – 4 часа если ремонт не завершён.</li>
+                        </ul>
+                    </li>
+                    <li>В графе <span class="h-g">«Тепличный блок/Очередь»</span> выбираем <span class="h-g">ЛЦ 0<span onclick="triggerDownload('https://ovoshev0d.github.io/rc2/Каталог Оборудования.html')" style="cursor:pointer;">2</span>.</span></li>
+                    <li>Нажимаем <span class="h-g">«Создать заявку»</span>.</li>
+                    <li>После ремонта с комментарием <span class="h-g">«Выполнена»</span> закрываем.</li>
+                </ol>
+            </div>
+        </div>
+    </aside>
+</div>
+
+<div class="toast" id="toast"></div>
+<div class="flash" id="flash"></div>
+
+<script>
+/* =====================================================================
+   СКРИПТ. Что где:
+   A. Настройки и ссылки.
+   B. ГРУППЫ ОБОРУДОВАНИЯ — здесь добавляются новые группы.
+   C. Переключатели (тема, вид, эффекты) и их запоминание в браузере.
+   D. Отрисовка групп и вкладок.
+   E. Клик по оборудованию: копирование, фото, кнопка, фиксик, эффекты.
+   F. Фиксик и переход в IntraDesk.
+   G. Эффекты: волна, конфетти, уведомление.
+   H. Переключение тем/видов/эффектов и горячие клавиши.
+   I. Запуск страницы.
+   ===================================================================== */
+
+/* A. НАСТРОЙКИ */
+const INTRADESK_URL = "https://ghgt.intradesk.ru/task/list/create?initiatorid=2917505&serviceid=93936&tasktypeid=8742";
+const FIRE_GIF = "https://ovoshev0d.github.io/rc2/img/fire.gif";      // картинка взрыва перед переходом
+const DEFAULT_FIXIK = "https://ovoshev0d.github.io/rc2/img/1.gif";     // фиксик для группы, у которой не указан свой
+const IMG_SETS = { fix: "https://ovoshev0d.github.io/rc2/img/fix/", min: "https://ovoshev0d.github.io/rc2/img/min/", nij: "https://ovoshev0d.github.io/rc2/img/nij/" };  // папки с картинками: фиксики и миньоны
+function setSrc(url) { return (IMG_SETS[prefs.set] || IMG_SETS.fix) + url.split('/').pop(); }  // берёт имя файла и ставит его из выбранной папки
+
+/* B. ГРУППЫ ОБОРУДОВАНИЯ
+   Чтобы добавить группу, скопируйте один блок и поставьте запятую между группами:
+     title  — название группы (заголовок блока и подпись вкладки)
+     color  — цвет группы в формате #RRGGBB (полоска, кнопки, вкладка, конфетти)
+     fixik  — картинка фиксика для этой группы (необязательно, без неё берётся DEFAULT_FIXIK)
+     items  — оборудование: short — текст на кнопке, full — что копируется в буфер, img — фото справа
+   Всё остальное (вкладки, цвета, анимации, копирование, фото) подхватится само. */
+const GROUPS = [
+    { title: "ЛИНИЯ ATLANTA", color: "#e74c3c", fixik: "https://ovoshev0d.github.io/rc2/img/1.gif", items: [
+        {short: "Упаковочная ATLANTA", full: "1.2.6.47 Машина упаковочная Ulma ATLANTA E", img: "https://ovoshev0d.github.io/rc2/img/atlanta.jpg?text=ATLANTA"},
+        {short: "Этикетировщик BIZERBA", full: "1.2.6.48 Автомат этикетировочный Bizerba GLM-I G5 170", img: "https://ovoshev0d.github.io/rc2/img/bizerba.jpg?text=BIZERBA"},
+        {short: "Линия Taks, Atlanta", full: "1.2.6.46 Линия упаковочная Taks PL2", img: "https://ovoshev0d.github.io/rc2/img/Taks atlanta.jpg?text=TAKS"}
+    ]},
+    { title: "ЛИНИЯ SIENNA", color: "#8e44ad", fixik: "https://ovoshev0d.github.io/rc2/img/2.gif", items: [
+        {short: "Упаковочная SIENNA", full: "1.2.6.51 Машина упаковочная Ulma SIENNA LS", img: "https://ovoshev0d.github.io/rc2/img/sienna.jpg?text=SIENNA"},
+        {short: "Этикетировщик ESPERA 7000", full: "1.2.6.52 Аппликатор этикеток Espera ES7011", img: "https://ovoshev0d.github.io/rc2/img/espera.jpg?text=ESPERA"},
+        {short: "Линия Taks, Sienna", full: "1.2.6.50 Линия упаковочная Taks PL3", img: "https://ovoshev0d.github.io/rc2/img/Taks sienna.jpg?text=TAKS"}
+    ]},
+    { title: "БОИКСЫ", color: "#f39c12", fixik: "https://ovoshev0d.github.io/rc2/img/3.gif", items: [
+        {short: "БОИКС 1", full: "1.2.6.32 Машина коробосборочная BOIX № 1", img: "https://ovoshev0d.github.io/rc2/img/boix1.jpg?text=BOIX1"},
+        {short: "БОИКС 2", full: "1.2.6.33 Машина коробосборочная BOIX № 2", img: "https://ovoshev0d.github.io/rc2/img/boix2.jpg?text=BOIX2"}
+    ]},
+    { title: "КВАНТОВКА", color: "#3498db", fixik: "https://ovoshev0d.github.io/rc2/img/4.gif", items: [
+        {short: "Паллетайзер TAKS", full: "1.2.6.44 Паллетайзер Taks PS2", img: "https://ovoshev0d.github.io/rc2/img/Taks PS2.jpg?text=PS2"},
+        {short: "Линия квантования Taks", full: "1.2.6.43 Линия квантования Taks PL1", img: "https://ovoshev0d.github.io/rc2/img/Taks PL1.jpg?text=PL1"}
+    ]},
+    { title: "СОРТИРОВКА", color: "#27ae60", fixik: "https://ovoshev0d.github.io/rc2/img/6.gif", items: [
+        {short: "Сортировщик Greefa", full: "1.2.6.41 Машина сортировочная Greefa EN60204", img: "https://ovoshev0d.github.io/rc2/img/Greefa.jpg?text=GREEFA"},
+        {short: "Опрокидыватель CKKL 1", full: "1.2.6.39 Опрокидыватель контейнеров Greefa CKKL", img: "https://ovoshev0d.github.io/rc2/img/CKKL1.jpg?text=CKKL1"},
+        {short: "Опрокидыватель CKKL 2", full: "1.2.6.40 Опрокидыватель контейнеров Greefa CKKL", img: "https://ovoshev0d.github.io/rc2/img/CKKL2.jpg?text=CKKL2"},
+        {short: "Зона транспортировки", full: "1.2.6.36 Зона транспортировки перед сортировщиком Taks BT1", img: "https://ovoshev0d.github.io/rc2/img/Taks BT1.jpg?text=BT1"},
+        {short: "Зона пустых ящиков", full: "1.2.6.37 Зона пустых ящиков для сортировочной зоны Taks BT4", img: "https://ovoshev0d.github.io/rc2/img/Taks BT4.jpg?text=BT4"},
+        {short: "Паллетайзер TAKS", full: "1.2.6.45 Паллетайзер Taks PS1", img: "https://ovoshev0d.github.io/rc2/img/Taks PS1.jpg?text=PS1"}
+    ]},
+    { title: "МОЙКА", color: "#3F69C4", fixik: "https://ovoshev0d.github.io/rc2/img/5.gif", items: [
+        {short: "Мойка и сушка ящиков XUKLA", full: "1.2.6.60 Установка туннельная для мойки и сушки ящиков XUKLA ESFERA 125701", img: "https://ovoshev0d.github.io/rc2/img/XUKLA.jpg?text=XUKLA"}
+    ]},
+    { title: "ТЕСТОВАЯ ГРУППА", color: "#16a085", fixik: "https://ovoshev0d.github.io/rc2/img/1.gif", items: [
+        {short: "Тест 1", full: "TEST 1", img: "https://ovoshev0d.github.io/rc2/img/test1.jpg?text=TEST1"},
+        {short: "Тест 2", full: "TEST 2", img: "https://ovoshev0d.github.io/rc2/img/test2.jpg?text=TEST2"},
+        {short: "Тест 3", full: "TEST 3", img: "https://ovoshev0d.github.io/rc2/img/test3.jpg?text=TEST3"},
+        {short: "Тест 4", full: "TEST 4", img: "https://ovoshev0d.github.io/rc2/img/test4.jpg?text=TEST4"},
+        {short: "Тест 5", full: "TEST 5", img: "https://ovoshev0d.github.io/rc2/img/test5.jpg?text=TEST5"},
+        {short: "Тест 6", full: "TEST 6", img: "https://ovoshev0d.github.io/rc2/img/test6.jpg?text=TEST6"}
+    ]}
+];
+
+let _chNo = 0;
+GROUPS.forEach(g => g.items.forEach(it => { it.ch = ++_chNo; }));
+
+/* C. ПЕРЕКЛЮЧАТЕЛИ. Значения сохраняются в localStorage (память браузера). */
+const store = {
+    get(key, def) { try { const v = localStorage.getItem(key); return v === null ? def : v; } catch (e) { return def; } },
+    set(key, val) { try { localStorage.setItem(key, val); } catch (e) {} }
+};
+const prefersReduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const prefs = {
+    theme: store.get('cat-theme', 'dark'),                                          // 'dark' | 'light'
+    view:  store.get('cat-view', 'stack'),                                          // 'stack' — списком, 'tabs' — вкладками
+    fx:    store.get('cat-fx', prefersReduced ? 'off' : 'on') === 'on',             // эффекты вкл/выкл
+    set:   ['fix', 'min', 'nij', 'off'].includes(store.get('cat-set', 'fix')) ? store.get('cat-set', 'fix') : 'fix',                  // набор картинок: 'fix' — фиксики, 'min' — миньоны
+    fixik: store.get('cat-fixik', 'on') === 'on'                                   // персонажи (бегущие) вкл/выкл
+};
+prefs.style = store.get('cat-style', prefs.theme);
+if (prefs.style === 'minion' || prefs.style === 'fixik' || prefs.style === 'neon') prefs.theme = 'dark';
+let activeTab = 0; // номер открытой вкладки (в режиме «вкладками»)
+
+const $ = id => document.getElementById(id);
+const fixikPool = $('fixik-pool'), content = $('content'), imgEl = $('item-img'), btnLink = $('btn-link');
+const sidebar = $('sidebar'), toastEl = $('toast'), flashEl = $('flash');
+let toastTimer = null;
+
+function fxOn() { return prefs.fx; }
+
+// Применяет prefs к странице: класс темы, выключение эффектов, подписи переключателей.
+function applyPrefs() {
+    document.body.classList.toggle('dark', prefs.theme === 'dark');
+    document.body.classList.toggle('fx-off', !prefs.fx);
+    $('sel-style').value = prefs.style;
+    $('sw-view').textContent = prefs.view === 'tabs' ? '☰ Списком' : '▦ Вкладками';
+    $('sw-fx').textContent = prefs.fx ? '✨ Эффекты: вкл' : '✨ Эффекты: выкл';
+    $('sel-set').value = prefs.set;
+    prefs.fixik = prefs.set !== 'off';
+    document.body.classList.toggle('fixik-off', !prefs.fixik);
+    document.body.classList.toggle('style-minion', prefs.style === 'minion');
+    document.body.classList.toggle('style-fixik', prefs.style === 'fixik');
+    document.body.classList.toggle('style-neon', prefs.style === 'neon');
+    document.body.classList.toggle('set-nij', prefs.set === 'nij');
+    fixikPool.querySelectorAll('img.fixik').forEach(img => { img.src = setSrc(img.src); });
+}
+
+/* D. ОТРИСОВКА */
+// Собирает блок одной группы: заголовок и сетку кнопок.
+function buildGroup(group, gi) {
+    const section = document.createElement('section');
+    section.className = 'group';
+    section.style.setProperty('--clr', group.color);
+    section.style.setProperty('--g', gi);
+    section.innerHTML = `<h2>${group.title}</h2><div class="grid"></div>`;
+    const grid = section.querySelector('.grid');
+
+    group.items.forEach((item, i) => {
+        const btn = document.createElement('button');
+        btn.className = 'item';
+        btn.style.setProperty('--i', i);
+        btn.textContent = item.short;
+        btn.addEventListener('click', e => onItemClick(btn, group, item, e));
+        grid.appendChild(btn);
+    });
+    return section;
+}
+
+// Перерисовывает всё содержимое: либо все группы подряд, либо вкладки и одну группу.
+function renderContent() {
+    content.innerHTML = '';
+    if (prefs.view === 'tabs') {
+        const bar = document.createElement('div');
+        bar.className = 'tabs';
+        GROUPS.forEach((g, gi) => {
+            const tab = document.createElement('button');
+            tab.className = 'tab' + (gi === activeTab ? ' active' : '');
+            tab.style.setProperty('--tab-clr', g.color);
+            tab.innerHTML = `<span class="tab-dot"></span>${g.title}`;
+            tab.addEventListener('click', () => { activeTab = gi; renderContent(); });
+            bar.appendChild(tab);
+        });
+        content.appendChild(bar);
+        content.appendChild(buildGroup(GROUPS[activeTab], 0));
+    } else {
+        GROUPS.forEach((g, gi) => content.appendChild(buildGroup(g, gi)));
+    }
+}
+
+/* E. КЛИК ПО ОБОРУДОВАНИЮ: копирует название, показывает фото, открывает кнопку IntraDesk,
+      запускает фиксика, волну и конфетти, выделяет кнопку. */
+function onItemClick(btn, group, item, e) {
+    runFixik(btn, group, item);
+    if (fxOn()) {
+        ripple(btn, e);
+        const r = btn.getBoundingClientRect();
+        burst(r.left + r.width / 2, r.top + r.height / 2, group.color);
+    }
+    if (navigator.clipboard) navigator.clipboard.writeText(item.full).catch(() => {});
+    showToast('✓ Скопировано: ' + item.short);
+
+    sidebar.style.setProperty('--clr', group.color);
+    showPhoto(item.img);
+    btnLink.style.display = 'block';
+    restartAnim(btnLink, 'appear');
+
+    document.querySelectorAll('.item.selected').forEach(b => b.classList.remove('selected'));
+    btn.classList.add('selected');
+}
+
+function showPhoto(src) {
+    imgEl.src = src;
+    imgEl.style.display = 'block';
+    restartAnim(imgEl, 'anim-img');
+}
+
+// Перезапускает CSS-анимацию класса (снимаем класс, форсируем перерисовку, ставим снова).
+function restartAnim(el, cls) {
+    el.classList.remove(cls);
+    void el.offsetWidth;
+    el.classList.add(cls);
+}
+
+/* F. ФИКСИК И ПЕРЕХОД */
+// Фиксик берёт картинку группы, появляется у кнопки и бежит к кнопке IntraDesk.
+function runFixik(btn, group, item) {
+    const prev = fixikPool.querySelector('.fixik.active');
+    if (prev) {
+        // Повторный клик: текущий фиксик гаснет, через 350 мс выбегает от новой кнопки
+        prev.classList.remove('active');
+        clearTimeout(prev.moveTimer);
+        setTimeout(() => launchFixik(btn, group, item), 350);
+    } else {
+        launchFixik(btn, group, item);
+    }
+}
+
+function launchFixik(btn, group, item) {
+    if (!prefs.fixik) return;
+    let runner = fixikPool.querySelector('.fixik:not(.active)');
+    if (!runner) {
+        runner = document.createElement('img');
+        runner.className = 'fixik';
+        runner.alt = 'Fixik';
+        fixikPool.appendChild(runner);
+    }
+    clearTimeout(runner.moveTimer);
+    runner.dataset.fb = '';
+    runner.src = setSrc(item && item.ch ? item.ch + '.gif' : (group.fixik || DEFAULT_FIXIK));
+    runner.onerror = () => { if (!runner.dataset.fb) { runner.dataset.fb = '1'; runner.src = setSrc(group.fixik || DEFAULT_FIXIK); } };
+    // Ставим фиксика у кнопки без скольжения от его старого места
+    runner.style.transition = 'none';
+    const r = btn.getBoundingClientRect();
+    runner.style.left = (r.left + window.scrollX + r.width / 2 - (runner.offsetWidth || 60) / 2) + 'px';
+    runner.style.top = (r.top + window.scrollY - (runner.offsetHeight || 60) - 2) + 'px';
+    runner.classList.remove('exploding');
+    void runner.offsetWidth;
+    runner.style.transition = '';
+    runner.classList.add('active');
+
+    runner.moveTimer = setTimeout(() => {
+        const l = btnLink.getBoundingClientRect();
+        const ins = document.querySelector('.instr').getBoundingClientRect();
+        runner.style.left = (l.left + window.scrollX - (runner.offsetWidth || 60) - 10) + 'px';
+        runner.style.top = (ins.top + window.scrollY - (runner.offsetHeight || 60) - 4) + 'px';
+    }, 500);
+}
+// Кнопка «В IntraDesk»: если фиксик уже добежал — взрыв и вспышка, потом переход по ссылке.
+btnLink.addEventListener('click', e => {
+    e.preventDefault();
+    const runner = fixikPool.querySelector('.fixik.active');
+    if (!runner || !fxOn()) return goToIntradesk();
+
+    runner.classList.add('exploding');
+    playShockwave();
+    setTimeout(() => {
+        runner.classList.remove('active', 'exploding');
+        runner.src = FIRE_GIF;
+        goToIntradesk();
+    }, 1000);
+});
+
+// Ударная волна: три кольца расходятся от центра экрана, экран немного дрожит
+function playShockwave() {
+    const colors = document.body.classList.contains('style-minion') ? ['#fdd835', '#1e88e5', '#42a5f5'] : document.body.classList.contains('style-fixik') ? ['#00acc1', '#ff9800', '#26a69a'] : document.body.classList.contains('style-neon') ? ['#3dff6a', '#1fae45', '#b9ffc8'] : ['#00cec9', '#6c5ce7', '#fd79a8'];
+    colors.forEach((c, i) => setTimeout(() => {
+        const ring = document.createElement('div');
+        ring.className = 'shock';
+        ring.style.borderColor = c;
+        document.body.appendChild(ring);
+        setTimeout(() => ring.remove(), 1100);
+    }, i * 150));
+    const w = document.querySelector('.wrapper');
+    if (w) { w.classList.remove('shake'); void w.offsetWidth; w.classList.add('shake'); }
+}
+
+function goToIntradesk() {
+    window.location.href = INTRADESK_URL;
+}
+
+async function triggerDownload(url) {
+    try {
+        const response = await fetch(url);
+        const blob = await response.blob();
+        const blobUrl = window.URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = blobUrl;
+        a.download = url.split('/').pop();
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        window.URL.revokeObjectURL(blobUrl);
+    } catch (error) {
+        console.error("Ошибка скачивания:", error);
+        window.open(url, '_blank');
+    }
+}
+
+/* G. ЭФФЕКТЫ */
+// Волна от места нажатия внутри кнопки.
+function ripple(btn, e) {
+    const r = btn.getBoundingClientRect();
+    const size = Math.max(r.width, r.height);
+    const s = document.createElement('span');
+    s.className = 'ripple';
+    s.style.width = s.style.height = size + 'px';
+    const x = e && e.clientX ? e.clientX - r.left : r.width / 2;
+    const y = e && e.clientY ? e.clientY - r.top : r.height / 2;
+    s.style.left = (x - size / 2) + 'px';
+    s.style.top = (y - size / 2) + 'px';
+    btn.appendChild(s);
+    s.addEventListener('animationend', () => s.remove());
+}
+
+// Конфетти: 22 квадратика разлетаются в стороны цветами группы и падают вниз.
+function burst(x, y, color) {
+    const pal = document.body.classList.contains('style-minion') ? ['#fdd835', '#1e88e5', '#ffffff', '#42a5f5', '#ffca28'] : document.body.classList.contains('style-fixik') ? ['#00acc1', '#ff9800', '#ffffff', '#26a69a', '#ffb74d'] : document.body.classList.contains('style-neon') ? ['#3dff6a', '#b9ffc8', '#1fae45', '#ffffff'] : ['#ffffff', '#fdcb6e', '#6c5ce7', '#00cec9'];
+    const colors = [color, ...pal];
+    for (let i = 0; i < 22; i++) {
+        const p = document.createElement('span');
+        p.className = 'confetti';
+        p.style.background = colors[i % colors.length];
+        p.style.left = x + 'px';
+        p.style.top = y + 'px';
+        document.body.appendChild(p);
+        const angle = Math.random() * Math.PI * 2;
+        const dist = 60 + Math.random() * 90;
+        const dx = Math.cos(angle) * dist;
+        const dy = Math.sin(angle) * dist;
+        const rot = Math.random() * 720 - 360;
+        const anim = p.animate([
+            { transform: 'translate(-50%, -50%) scale(1) rotate(0deg)', opacity: 1 },
+            { transform: `translate(calc(-50% + ${dx}px), calc(-50% + ${dy + 120}px)) scale(.6) rotate(${rot}deg)`, opacity: 0 }
+        ], { duration: 900 + Math.random() * 500, easing: 'cubic-bezier(.2,.7,.3,1)' });
+        anim.onfinish = () => p.remove();
+    }
+}
+
+// Уведомление «Скопировано» на 2,2 секунды.
+function showToast(msg) {
+    toastEl.textContent = msg;
+    toastEl.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2200);
+}
+
+/* H. ПЕРЕКЛЮЧАТЕЛИ И КЛАВИШИ */
+function toggleTheme() {
+    if (prefs.style === 'minion' || prefs.style === 'fixik' || prefs.style === 'neon') return;
+    prefs.theme = prefs.theme === 'dark' ? 'light' : 'dark';
+    store.set('cat-theme', prefs.theme);
+    applyPrefs();
+    if (prefs.style === 'light' || prefs.style === 'dark') prefs.style = prefs.theme;
+    store.set('cat-style', prefs.style);
+    applyPrefs();
+}
+function toggleView() {
+    prefs.view = prefs.view === 'tabs' ? 'stack' : 'tabs';
+    store.set('cat-view', prefs.view);
+    applyPrefs();
+    renderContent();
+}
+function toggleFx() {
+    if (!prefs.fx) document.querySelector('.wrapper').style.animationDelay = '0s';
+    prefs.fx = !prefs.fx;
+    store.set('cat-fx', prefs.fx ? 'on' : 'off');
+    applyPrefs();
+}
+
+function toggleSet() {
+    setSet(prefs.set === 'fix' ? 'min' : prefs.set === 'min' ? 'nij' : prefs.set === 'nij' ? 'off' : 'fix');
+}
+function setSet(v) {
+    prefs.set = v;
+    store.set('cat-set', prefs.set);
+    fixikPool.querySelectorAll('.fixik.active').forEach(f => f.classList.remove('active'));
+    applyPrefs();
+    restartAnim($('sel-set'), 'spin');
+}
+
+function setStyle(v) {
+    prefs.style = v;
+    store.set('cat-style', v);
+    prefs.theme = v === 'light' ? 'light' : 'dark';
+    store.set('cat-theme', prefs.theme);
+    applyPrefs();
+}
+$('sel-style').addEventListener('change', e => setStyle(e.target.value));
+$('sw-view').addEventListener('click', toggleView);
+$('sw-fx').addEventListener('click', toggleFx);
+$('sel-set').addEventListener('change', e => setSet(e.target.value));
+
+// Горячие клавиши: T — тема, V — вид, E — эффекты.
+document.addEventListener('keydown', e => {
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    const k = e.key.toLowerCase();
+    if (k === 't') toggleTheme();
+    if (k === 'v') toggleView();
+    if (k === 'e') toggleFx();
+    if (k === 'm') toggleSet();
+});
+
+/* I. ЗАПУСК */
+// Второй логотип: убираем квадратный фон (по цвету левого верхнего угла, от краёв внутрь), затем показываем его круговым появлением из центра. Если браузер не даёт обработать картинку, показываем её как есть.
+(function () {
+    const LOGO_B = 'https://ovoshev0d.github.io/rc2/img/logo2.png';
+    const logo = document.querySelector('.pl-img');
+    if (!logo) return;
+
+    function cutBackground(img) {
+        const c = document.createElement('canvas');
+        c.width = img.naturalWidth;
+        c.height = img.naturalHeight;
+        const ctx = c.getContext('2d', { willReadFrequently: true });
+        ctx.drawImage(img, 0, 0);
+        const d = ctx.getImageData(0, 0, c.width, c.height);
+        const px = d.data, w = c.width, h = c.height;
+        const bg = [px[0], px[1], px[2]];
+        const isBg = i => Math.abs(px[i] - bg[0]) < 30 && Math.abs(px[i + 1] - bg[1]) < 30 && Math.abs(px[i + 2] - bg[2]) < 30;
+        const seen = new Uint8Array(w * h);
+        const stack = [];
+        for (let x = 0; x < w; x++) { stack.push(x, (h - 1) * w + x); }
+        for (let y = 0; y < h; y++) { stack.push(y * w, y * w + w - 1); }
+        while (stack.length) {
+            const p = stack.pop();
+            if (seen[p]) continue;
+            seen[p] = 1;
+            const i = p * 4;
+            if (!isBg(i)) continue;
+            px[i + 3] = 0;
+            const x = p % w, y = (p / w) | 0;
+            if (x > 0) stack.push(p - 1);
+            if (x < w - 1) stack.push(p + 1);
+            if (y > 0) stack.push(p - w);
+            if (y < h - 1) stack.push(p + w);
+        }
+        ctx.putImageData(d, 0, 0);
+        return c.toDataURL('image/png');
+    }
+
+    const prepared = new Promise(resolve => {
+        const img = new Image();
+        img.crossOrigin = 'anonymous';
+        img.onload = () => {
+            let url = LOGO_B;
+            try { url = cutBackground(img); } catch (e) { /* нет доступа к пикселям — оставляем картинку как есть */ }
+            resolve(url);
+        };
+        img.onerror = () => resolve(LOGO_B);
+        img.src = LOGO_B;
+    });
+
+    setTimeout(() => {
+        prepared.then(url => {
+            logo.classList.add('flipOut');
+            setTimeout(() => {
+                logo.classList.remove('flipOut');
+                logo.src = url;
+                logo.classList.add('flipIn');
+                setTimeout(() => { logo.classList.remove('flipIn'); logo.classList.add('settled'); }, 800);
+            }, 600);
+        });
+    }, 1000);
+})();
+const LOAD_MS = 5000; // сколько миллисекунд показывать экран загрузки
+setTimeout(() => { const p = $('preloader'); if (p) { p.classList.add('done'); setTimeout(() => p.remove(), 700); } }, LOAD_MS);
+applyPrefs();
+renderContent();
+</script>
+</body>
+</html>
